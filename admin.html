@@ -3,86 +3,296 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin — Received Responses</title>
+  <title>Admin Panel — Received Responses</title>
   <style>
-    body { font-family: system-ui; background:#0f172a; color:#e2e8f0; padding:16px; margin:0; }
-    .login { max-width:340px; margin:80px auto; background:#1e293b; padding:20px; border-radius:12px; }
-    input { width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; }
-    button { width:100%; padding:10px; background:#2563eb; color:#fff; border:0; border-radius:8px; cursor:pointer; }
-    .hidden { display:none; }
-    .item { background:#1e293b; padding:10px; border-radius:8px; margin:8px 0; font-size:13px; line-height:1.5; }
-    .actions { display:flex; gap:8px; margin:10px 0; }
-    .actions button { flex:1; background:#334155; }
-    h2 { margin:0 0 10px; font-size:16px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #eef2f7;
+      color: #1e293b;
+      margin: 0;
+      padding: 16px;
+    }
+
+    /* Login Box */
+    .login-box {
+      max-width: 380px;
+      margin: 70px auto;
+      background: #fff;
+      border: 1px solid #dbe2ea;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(15,42,74,0.08);
+    }
+    .login-box h2 {
+      margin: 0 0 16px;
+      font-size: 18px;
+      color: #0f2a4a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .login-box input:focus {
+      outline: 2px solid #1e4b8f;
+      border-color: transparent;
+    }
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background: #1e4b8f;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .login-box button:active { background: #163a70; }
+    .err {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* Admin Panel */
+    .hidden { display: none; }
+    .admin-header {
+      background: #fff;
+      border: 1px solid #dbe2ea;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .admin-header h1 {
+      font-size: 18px;
+      margin: 0;
+      color: #0f2a4a;
+    }
+    .badge {
+      background: #e8f0fb;
+      color: #1e4b8f;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .toolbar input[type="search"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .toolbar button {
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toolbar button.primary {
+      background: #1e4b8f;
+      color: #fff;
+      border-color: #1e4b8f;
+    }
+    .toolbar button:active { opacity: 0.85; }
+
+    /* Response Cards */
+    .list { display: flex; flex-direction: column; gap: 12px; }
+    .item {
+      background: #fff;
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid #eef2f7;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .ref {
+      font-weight: 700;
+      color: #1e4b8f;
+      font-size: 14px;
+    }
+    .time {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .field b {
+      color: #334155;
+      display: inline-block;
+      min-width: 90px;
+    }
+    .field.full {
+      grid-column: 1 / -1;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .empty {
+      text-align: center;
+      padding: 30px;
+      color: #64748b;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+    }
   </style>
 </head>
 <body>
 
-  <div id="loginBox" class="login">
+  <!-- Login Box -->
+  <div id="loginBox" class="login-box">
     <h2>🔒 Admin Login</h2>
-    <input type="password" id="pass" placeholder="Enter password">
-    <button onclick="login()">Unlock</button>
-    <p id="err" style="color:#f87171; font-size:12px;"></p>
+    <input type="password" id="pass" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') login()">
+    <button onclick="login()">Unlock Dashboard</button>
+    <p id="err" class="err"></p>
   </div>
 
+  <!-- Admin Panel -->
   <div id="panel" class="hidden">
-    <h2>Received Responses (<span id="count">0</span>)</h2>
-    <div class="actions">
-      <button onclick="load()">Refresh</button>
-      <button onclick="exportJSON()">JSON</button>
-      <button onclick="exportCSV()">CSV</button>
+    <div class="admin-header">
+      <h1>📥 Received Responses</h1>
+      <span class="badge"><span id="count">0</span> Total</span>
     </div>
-    <div id="list"></div>
+
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search by name, phone, UTR..." oninput="render()">
+      <button class="primary" onclick="load()">🔄 Refresh</button>
+      <button onclick="exportJSON()">⬇ JSON</button>
+      <button onclick="exportCSV()">⬇ CSV</button>
+    </div>
+
+    <div id="list" class="list"></div>
   </div>
 
   <script>
     const ADMIN_PASS = "your-strong-password"; // change this
-    const API_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbx0mdWfJL1C4bcYcRT1S4Eb5uc3YCK6HXAiECZGBFR-TguYIGIzEPS1kENtWaYPMv96Cg/exec";
     let data = [];
 
     function login() {
-      if (document.getElementById('pass').value === ADMIN_PASS) {
+      const entered = document.getElementById('pass').value;
+      if (entered === ADMIN_PASS) {
         document.getElementById('loginBox').classList.add('hidden');
         document.getElementById('panel').classList.remove('hidden');
         load();
       } else {
-        document.getElementById('err').textContent = "Wrong password";
+        document.getElementById('err').textContent = "Wrong password. Try again.";
       }
     }
 
     async function load() {
+      document.getElementById('list').innerHTML = '<div class="empty">Loading responses...</div>';
       try {
         const res = await fetch(API_URL);
-        data = await res.json();
+        const json = await res.json();
+        data = Array.isArray(json) ? json : [];
         document.getElementById('count').textContent = data.length;
-        document.getElementById('list').innerHTML = data.length
-          ? data.map(r => `<div class="item">
-              <b>${r.id}</b> (${r.timestamp})<br>
-              <b>Name:</b> ${r.fullName} | <b>Phone:</b> ${r.phone} | <b>Email:</b> ${r.email}<br>
-              <b>Guidance:</b> ${r.guidanceName} (${r.guidanceNumber}) - ${r.guidanceType}<br>
-              <b>Recognize:</b> ${r.recognize} | <b>Repaid:</b> ${r.repaymentDiscussed} | <b>Status:</b> ${r.repaymentStatus}<br>
-              <b>Reason:</b> ${r.reason || '—'}<br>
-              <b>Clarification:</b> ${r.clarification || '—'}
-            </div>`).join('')
-          : 'No responses yet.';
+        render();
       } catch (e) {
-        document.getElementById('list').textContent = 'Failed to load: ' + e.message;
+        document.getElementById('list').innerHTML = `<div class="empty">Failed to load: ${e.message}</div>`;
       }
     }
 
+    function render() {
+      const q = (document.getElementById('search').value || '').toLowerCase();
+      const filtered = data.filter(r => {
+        if (!q) return true;
+        return Object.values(r).join(' ').toLowerCase().includes(q);
+      });
+
+      const list = document.getElementById('list');
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty">No responses match your search.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(r => `
+        <div class="item">
+          <div class="item-top">
+            <span class="ref">${r.id || '—'}</span>
+            <span class="time">${r.timestamp || ''}</span>
+          </div>
+          <div class="grid">
+            <div class="field"><b>Name:</b> ${r.fullName || '—'}</div>
+            <div class="field"><b>Phone:</b> ${r.phone || '—'}</div>
+            <div class="field"><b>Email:</b> ${r.email || '—'}</div>
+            <div class="field"><b>Guidance:</b> ${r.guidanceName || '—'}</div>
+            <div class="field"><b>Guidance No:</b> ${r.guidanceNumber || '—'}</div>
+            <div class="field"><b>Relation:</b> ${r.guidanceType || '—'}</div>
+            <div class="field"><b>Recognize:</b> ${r.recognize || '—'}</div>
+            <div class="field"><b>Repaid Discussed:</b> ${r.repaymentDiscussed || '—'}</div>
+            <div class="field"><b>Status:</b> ${r.repaymentStatus || '—'}</div>
+            <div class="field full"><b>Reason:</b> ${r.reason || '—'}</div>
+            <div class="field full"><b>Clarification:</b> ${r.clarification || '—'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'responses.json'; a.click();
+      a.href = URL.createObjectURL(blob);
+      a.download = 'responses.json';
+      a.click();
     }
 
     function exportCSV() {
-      if (!data.length) return alert('No data');
+      if (!data.length) return alert('No data to export');
       const headers = Object.keys(data[0]);
-      const csv = [headers.join(','), ...data.map(r => headers.map(h => `"${(r[h]||'').toString().replace(/"/g,'""')}"`).join(','))].join('\n');
-      const blob = new Blob([csv], {type:'text/csv'});
+      const csv = [
+        headers.join(','),
+        ...data.map(r => headers.map(h => `"${(r[h] || '').toString().replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'responses.csv'; a.click();
+      a.href = URL.createObjectURL(blob);
+      a.download = 'responses.csv';
+      a.click();
     }
   </script>
 </body>
