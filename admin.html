@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — Received Responses</title>
+  <style>
+    body { font-family: system-ui; background:#0f172a; color:#e2e8f0; padding:16px; margin:0; }
+    .login { max-width:340px; margin:80px auto; background:#1e293b; padding:20px; border-radius:12px; }
+    input { width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; }
+    button { width:100%; padding:10px; background:#2563eb; color:#fff; border:0; border-radius:8px; cursor:pointer; }
+    .hidden { display:none; }
+    .item { background:#1e293b; padding:10px; border-radius:8px; margin:8px 0; font-size:13px; line-height:1.5; }
+    .actions { display:flex; gap:8px; margin:10px 0; }
+    .actions button { flex:1; background:#334155; }
+    h2 { margin:0 0 10px; font-size:16px; }
+  </style>
+</head>
+<body>
+
+  <div id="loginBox" class="login">
+    <h2>🔒 Admin Login</h2>
+    <input type="password" id="pass" placeholder="Enter password">
+    <button onclick="login()">Unlock</button>
+    <p id="err" style="color:#f87171; font-size:12px;"></p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <h2>Received Responses (<span id="count">0</span>)</h2>
+    <div class="actions">
+      <button onclick="load()">Refresh</button>
+      <button onclick="exportJSON()">JSON</button>
+      <button onclick="exportCSV()">CSV</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "your-strong-password"; // change this
+    const API_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+    let data = [];
+
+    function login() {
+      if (document.getElementById('pass').value === ADMIN_PASS) {
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('panel').classList.remove('hidden');
+        load();
+      } else {
+        document.getElementById('err').textContent = "Wrong password";
+      }
+    }
+
+    async function load() {
+      try {
+        const res = await fetch(API_URL);
+        data = await res.json();
+        document.getElementById('count').textContent = data.length;
+        document.getElementById('list').innerHTML = data.length
+          ? data.map(r => `<div class="item">
+              <b>${r.id}</b> (${r.timestamp})<br>
+              <b>Name:</b> ${r.fullName} | <b>Phone:</b> ${r.phone} | <b>Email:</b> ${r.email}<br>
+              <b>Guidance:</b> ${r.guidanceName} (${r.guidanceNumber}) - ${r.guidanceType}<br>
+              <b>Recognize:</b> ${r.recognize} | <b>Repaid:</b> ${r.repaymentDiscussed} | <b>Status:</b> ${r.repaymentStatus}<br>
+              <b>Reason:</b> ${r.reason || '—'}<br>
+              <b>Clarification:</b> ${r.clarification || '—'}
+            </div>`).join('')
+          : 'No responses yet.';
+      } catch (e) {
+        document.getElementById('list').textContent = 'Failed to load: ' + e.message;
+      }
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'responses.json'; a.click();
+    }
+
+    function exportCSV() {
+      if (!data.length) return alert('No data');
+      const headers = Object.keys(data[0]);
+      const csv = [headers.join(','), ...data.map(r => headers.map(h => `"${(r[h]||'').toString().replace(/"/g,'""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'responses.csv'; a.click();
+    }
+  </script>
+</body>
+</html>
